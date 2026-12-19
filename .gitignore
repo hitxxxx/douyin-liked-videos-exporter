@@ -15,3 +15,11 @@
 !/douyin_backup/*.py
 !/tests/
 !/tests/test_*.py
+!/search.py
+!/start_search.bat
+!/douyin_backup/ui/
+!/douyin_backup/ui/index.html
+!/douyin_backup/ui/style.css
+!/douyin_backup/ui/app.js
+!/preview.png
+!/douyin_backup/ui/search.ico

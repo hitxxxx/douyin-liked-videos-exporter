@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>拾映 · 抖音喜欢搜索</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.6 12.7C-2 6.8 5.7-.6 12 5.9 18.3-.6 26 6.8 20.4 12.7Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M21 10a9 9 0 0 0-16-4L3 9m0-6v6h6M3 14a9 9 0 0 0 16 4l2-3m0 6v-6h-6"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 14h.5m3.5 0h.5m3.5 0h.5M8 17h.5m3.5 0h.5"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="m10 9 5 3-5 3Z"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m4 17 6-6 4 4 3-3 4 4"/><circle cx="15" cy="8" r="1"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+</svg>
+<header>
+<button class="brand" id="home" title="返回首页"><span><svg><use href="#heart"/></svg></span>拾映</button>
+<div class="secure"><svg><use href="#lock"/></svg>本地搜索</div>
+<button class="update" id="update"><svg><use href="#refresh"/></svg>更新记录</button>
+</header>
+<main>
+<section id="hero">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 200 130">
+<defs>
+<linearGradient id="film" x2=".8" y2="1"><stop stop-color="#485169"/><stop offset="1" stop-color="#1c1f30"/></linearGradient>
+<linearGradient id="pink" x2=".6" y2="1"><stop stop-color="#ff8199"/><stop offset="1" stop-color="#f92f5a"/></linearGradient>
+</defs>
+<g transform="rotate(-15 86 63)"><rect x="47" y="16" width="81" height="91" rx="17" fill="#94e1da"/><rect x="53" y="20" width="81" height="91" rx="17" fill="url(#film)"/>
+<path d="M62 32h1m8 0h1m8 0h1m8 0h1m8 0h1m8 0h1m8 0h1M62 99h1m8 0h1m8 0h1m8 0h1m8 0h1m8 0h1m8 0h1" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></g>
+<g transform="rotate(11 114 72)"><rect x="74" y="28" width="84" height="82" rx="20" fill="#e82a50"/><rect x="74" y="24" width="84" height="82" rx="20" fill="url(#pink)"/>
+<path d="M116 87 96 68C82 52 102 34 116 51 130 34 150 52 136 68Z" fill="white"/></g>
+<path d="M33 73q0 12 12 12-12 0-12 12 0-12-12-12 12 0 12-12" fill="#ffbc50"/>
+<path d="M158 6q0 13 13 13-13 0-13 13 0-13-13-13 13 0 13-13" fill="#222538"/>
+<circle cx="174" cy="65" r="4.5" fill="#55c6bc"/><circle cx="27" cy="45" r="3" fill="#ff637e"/>
+</svg></div>
+<h1>找回你喜欢的作品</h1>
+<p>按作品发布时间，搜索本地保存的抖音喜欢记录</p>
+</section>
+<section class="controls">
+<form id="form">
+<div class="bar">
+<svg class="magnify"><use href="#search"/></svg>
+<input type="search" id="q" autocomplete="off" spellcheck="false" maxlength="88" aria-label="时间范围" placeholder="试试 2024年3月到2024年5月" autofocus>
+<button type="button" id="dates" title="选择日期" aria-label="选择日期"><svg><use href="#calendar"/></svg></button>
+<button class="primary" id="submit">搜索</button>
+</div>
+</form>
+<div id="quick"><button>近7天</button><button>近30天</button><button>去年</button><button>全部作品</button></div>
+<p class="error" id="error" role="alert"></p>
+</section>
+<section class="status" id="status" hidden><span id="msg" role="status"></span><button id="stop">停止查找</button><button id="dismiss" aria-label="关闭提示">×</button></section>
+<section id="results" hidden>
+<div class="summary"><div><h2 id="range"></h2><span id="found"></span></div>
+<div class="filters"><select id="kind" aria-label="作品类型"><option value="all">全部类型</option><option value="video">视频</option><option value="note">图文</option></select>
+<select id="sort" aria-label="排序"><option value="recent">最新发布</option><option value="old">最早发布</option><option value="like">喜欢列表顺序</option></select></div></div>
+<div class="instructions">点击链接，在抖音「喜欢」列表中定位。较早的作品可能需要几分钟。点选空白处可浏览上下条。</div>
+<div id="browse" hidden><button id="backOne">← 上一条</button><span id="position"></span><button id="forwardOne">下一条 →</button><button id="openActive">打开选中作品 ↗</button></div>
+<div id="list"></div>
+<div class="pages"><button id="prev">上一页</button><span id="pages"></span><button id="next">下一页</button></div>
+</section>
+</main>
+<footer><span class="dot"></span><span id="count">正在读取本地记录</span><span class="sep">·</span> 北京时间 UTC+8 <span class="sep">·</span> v0.4.0</footer>
+<div class="toast" role="status" id="toast" hidden></div>
+<dialog id="calendarDialog">
+<form id="choose">
+<h2>选择发布时间</h2>
+<p>包含起止日期当天，按北京时间计算。</p>
+<div class="fields"><label>开始日期<input type="date" id="from" required></label><label>结束日期<input type="date" id="to" required></label></div>
+<div class="actions"><button type="button" id="cancelDates">取消</button><button class="primary">搜索</button></div>
+</form>
+</dialog>
+<template id="entry">
+<article>
+<div class="type"><svg><use/></svg><small></small></div>
+<div class="info"><div><strong></strong><span class="time"></span></div>
+<div class="urlrow"><button class="url" title="定位到抖音喜欢列表"></button><button class="copy" title="复制链接" aria-label="复制链接"><svg><use href="#copy"/></svg></button></div>
+</div>
+<div class="links">
+<button class="locate"><svg><use href="#pin"/></svg>定位到喜欢</button>
+<button class="direct">打开作品<svg><use href="#go"/></svg></button>
+</div>
+</article>
+</template>
+</body>
+</html>
