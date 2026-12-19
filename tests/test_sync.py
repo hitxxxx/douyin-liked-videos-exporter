@@ -211,7 +211,13 @@ class DesktopSync(unittest.IsolatedAsyncioTestCase):
                 await run.report("模拟同步", progress=(3, 10))
                 await asyncio.Event().wait()
 
-            with patch.object(Sync, "run", fake):
+            persist(
+                args.store, {"likes": [Work("1", False, 1700000000)], "favorites": []}
+            )
+            fill = AsyncMock(
+                return_value={"stopped": False, "done": 1, "success": 1, "images": 1}
+            )
+            with patch.object(Sync, "run", fake), patch.object(Catalog, "fill", fill):
                 async with async_playwright() as pw:
                     browser = await pw.chromium.launch(
                         channel=os.environ["TEST_BROWSER"], headless=True
@@ -221,11 +227,13 @@ class DesktopSync(unittest.IsolatedAsyncioTestCase):
                         page.set_default_timeout(5000)
                         session = Session(page, nav, args)
                         await mount(page, session)
-                        page.once("dialog", lambda dialog: dialog.dismiss())
                         await page.click("#update")
+                        self.assertTrue(await page.is_visible("#confirmTask"))
                         self.assertIsNone(session.task)
-                        page.once("dialog", lambda dialog: dialog.accept())
+                        await page.click("#cancelTask")
+                        self.assertIsNone(session.task)
                         await page.click("#update")
+                        await page.click("#startTask")
                         await (
                             page.locator("#msg").filter(has_text="模拟同步").wait_for()
                         )
@@ -239,6 +247,27 @@ class DesktopSync(unittest.IsolatedAsyncioTestCase):
                             .wait_for()
                         )
                         self.assertIsNone(session.task)
+                        await page.click("#update")
+                        self.assertEqual(
+                            await page.inner_text("#startTask"), "继续同步"
+                        )
+                        await page.keyboard.press("Escape")
+                        await page.wait_for_selector("#confirmTask", state="hidden")
+                        await page.wait_for_timeout(80)
+                        self.assertIsNone(session.task)
+                        self.assertTrue(await page.is_enabled("#update"))
+                        await page.click("#quick button:last-child")
+                        await page.click("#fill")
+                        self.assertTrue(await page.is_visible("#confirmTask"))
+                        self.assertIn("1 条", await page.inner_text("#taskScope"))
+                        await page.click("#cancelTask")
+                        fill.assert_not_awaited()
+                        await page.click("#fill")
+                        await page.click("#startTask")
+                        await (
+                            page.locator("#msg").filter(has_text="本批完成").wait_for()
+                        )
+                        fill.assert_awaited_once()
                         await session.close()
                     finally:
                         await browser.close()

@@ -70,8 +70,17 @@
 <div class="pages"><button id="prev">上一页</button><span id="pages"></span><button id="next">下一页</button></div>
 </section>
 </main>
-<footer><span class="dot"></span><span id="count">正在读取本地记录</span><span class="sep">·</span> 北京时间 UTC+8 <span class="sep">·</span> v0.5.0</footer>
+<footer><span class="dot"></span><span id="count">正在读取本地记录</span><span class="sep">·</span> 北京时间 UTC+8 <span class="sep">·</span> v0.5.1</footer>
 <div class="toast" role="status" id="toast" hidden></div>
+<dialog id="confirmTask" aria-labelledby="taskTitle" aria-describedby="taskScope taskPrivacy">
+<h2 id="taskTitle"></h2>
+<p id="taskScope"></p>
+<p id="taskPrivacy"></p>
+<div class="actions">
+<button type="button" id="cancelTask" autofocus>取消</button>
+<button type="button" class="primary" id="startTask"></button>
+</div>
+</dialog>
 <dialog id="calendarDialog">
 <form id="choose">
 <h2>选择发布时间</h2>

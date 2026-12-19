@@ -70,10 +70,33 @@ window.showStatus = async ({text,done,progress}) => {
     }
   }
 };
+// The desktop browser dismisses native confirm() prompts automatically.
+function confirmAction(kind, count) {
+  const dialog = $('confirmTask');
+  if (dialog.open) return false;
+  const sync = kind === 'sync';
+  const resume = sync && $('syncLabel').textContent === '继续同步';
+  $('taskTitle').textContent = sync ? (resume ? '继续同步喜欢列表？' : '同步整个喜欢列表？') : '补充当前搜索结果？';
+  $('taskScope').textContent = sync
+    ? '将打开专用抖音窗口，检查新增点赞，并补充历史文案和封面。范围包括当前筛选之外的作品，请确认登录的是自己的账号。'
+    : '只补充当前搜索结果中缺少封面的 '+count+' 条作品，可能包括其他页的结果。';
+  $('taskPrivacy').textContent = sync
+    ? '抖音及其图片服务会收到请求。资料只保存在本机。可随时暂停，继续时从列表顶部查找，跳过已有封面。'
+    : '抖音官方分享页和图片服务会收到请求。资料只保存在本机，不下载视频，可随时暂停。';
+  $('startTask').textContent = sync ? (resume ? '继续同步' : '开始同步') : '开始补充';
+  return new Promise(resolve => {
+    // Escape closes the dialog without choosing a button, even after a prior approval.
+    dialog.returnValue = '';
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'start'), {once:true});
+    dialog.showModal();
+  });
+}
+$('cancelTask').onclick = () => $('confirmTask').close('cancel');
+$('startTask').onclick = () => $('confirmTask').close('start');
 async function run(kind, id = '') {
   if (busy) return;
-  if (kind === 'sync' && !confirm('将使用专用浏览器读取当前账号的整个喜欢列表，包括当前搜索范围以外的历史作品。请确认登录账号正确。\n\n程序先检查新增点赞，再向抖音图片服务请求缺失的缩略图。记录仅存本机，数据量大时可能需要较长时间。可以随时暂停。\n\n现在开始同步吗？')) return;
-  if (kind === 'fill' && !confirm('仅向抖音官方分享页和图片服务请求当前结果中 '+id.length+' 条缺少封面的作品资料。抖音会看到这些访问。文案、昵称和缩略图只保存在本机，不下载视频。确认开始？')) return;
+  if ((kind === 'sync' || kind === 'fill') && !(await confirmAction(kind, id.length))) return;
+  if (busy) return;
   setBusy(kind);
   window.showStatus({text:kind === 'fill'?'准备补充作品资料…':kind === 'sync' ? '正在准备同步，请在抖音窗口确认已登录…' : '正在启动定位窗口…'});
   const data = await call(kind,id);

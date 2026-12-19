@@ -114,6 +114,12 @@ strong,.time{font-variant-numeric:tabular-nums}
 dialog{padding:28px;border:none;border-radius:22px;box-shadow:0 16px 60px #131b3520;color:inherit}
 dialog::backdrop{background:#1c203e47;backdrop-filter:blur(4px)}
 dialog p{margin-top:8px;font-size:14px}
+#confirmTask{width:min(460px,calc(100vw - 32px));text-align:left}
+#confirmTask p{line-height:1.75;margin-top:14px}
+#taskScope{color:var(--ink);font-size:15px}
+#confirmTask .actions{margin-top:24px}
+#confirmTask button{height:42px;font-size:14px;border-radius:12px}
+#cancelTask{border:1px solid var(--line);min-width:80px}
 .fields{gap:16px;margin:24px 0;flex-wrap:wrap}
 label{font-size:13px;flex:1}
 input[type=date]{display:block;width:100%;border-radius:8px;border:1px solid var(--line);margin-top:7px;padding:9px;font-size:16px}
