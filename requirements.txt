@@ -1,0 +1,2 @@
+# Optional for offline queries
+playwright>=1.45,<2

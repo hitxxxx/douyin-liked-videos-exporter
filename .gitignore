@@ -1,0 +1,17 @@
+# Deny by default. Explicitly allow only source, docs and tests.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/CHANGELOG.md
+!/requirements.txt
+!/douyin_export_enhanced.py
+!/install_and_login.bat
+!/filter_by_date.bat
+!/full_refresh.bat
+!/create_shortcuts.ps1
+!/douyin_backup/
+!/douyin_backup/*.py
+!/tests/
+!/tests/test_*.py
