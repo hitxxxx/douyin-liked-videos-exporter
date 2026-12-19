@@ -1,11 +1,14 @@
 """Command line and validation before writing any exports or the library."""
 
 import argparse
+import asyncio
+import sqlite3
 import sys
 from datetime import datetime
 from pathlib import Path
 
 from . import __version__
+from .cards import Catalog
 from .library import (
     CHINA,
     LABELS,
@@ -51,6 +54,9 @@ def arguments(argv):
     p.add_argument("--no-gui", action="store_true", help="兼容旧命令，默认无保存弹窗")
     online = p.add_argument_group("在线选项")
     online.add_argument(
+        "--with-cards", action="store_true", help="从喜欢列表缓存作品文案和缩略图"
+    )
+    online.add_argument(
         "--profile-dir", type=Path, default=Path("douyin_browser_profile")
     )
     online.add_argument("--channel", choices=["msedge", "chrome"], default="msedge")
@@ -71,7 +77,7 @@ def arguments(argv):
     if args.save_store and (not args.from_capture or args.start or args.end):
         p.error("--save-store 仅用于未筛选的 --from-capture")
     if (args.from_capture or args.from_store) and (
-        args.incremental or args.capture_api_dir
+        args.incremental or args.capture_api_dir or args.with_cards
     ):
         p.error("离线模式不能启用增量或在线缓存")
     if args.skip_favorites and args.expected_favorites is not None:
@@ -129,6 +135,7 @@ def run(args):
             cache = args.capture_api_dir / stamp if args.capture_api_dir else None
             if cache:
                 print("本次精简缓存目录：", cache)
+            args.materials = {} if args.with_cards else None
             feeds, reasons = browser(args, library, keys, cache)
         works = {k: f.ordered() for k, f in feeds.items()}
         if args.incremental:
@@ -189,6 +196,13 @@ def run(args):
             persist(args.store, library)
             summary["store_updated"] = True
             print("已合并记录库：", args.store)
+            if mode == "browser" and args.materials:
+                try:
+                    summary["cards"] = asyncio.run(
+                        cache_list(args, feeds["likes"].ordered())
+                    )
+                except (ImportError, OSError, sqlite3.Error):
+                    print("已保存链接，附加资料缓存未完成。", file=sys.stderr)
     write_json(folder / "summary.json", summary)
     if incomplete:
         print("列表未确认结束，仅保存本次结果，记录库未更新。", file=sys.stderr)
@@ -196,6 +210,20 @@ def run(args):
     if "partial" in reasons.values():
         print("缓存未见末页，本次仅重建可见部分。")
     return 0
+
+
+async def cache_list(args, rows):
+    catalog = Catalog(args.store)
+    fresh = [w for w in reversed(rows) if w.id in args.materials]
+    for w in fresh:
+        caption, author, seconds, _ = args.materials[w.id]
+        if caption or author:
+            catalog.put((w.id, caption, author, seconds, None))
+
+    async def report(text):
+        print(text, flush=True)
+
+    return await catalog.fill(fresh, report, args.materials)
 
 
 def main(argv=None):

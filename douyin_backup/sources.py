@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .cards import details
 from .library import LABELS, Feed, Work, write_json
 
 
@@ -101,6 +102,17 @@ def observe(page, key, old, args, cache):
             if not isinstance(body, dict) or "aweme_list" not in body:
                 return
             feed.ingest(body, known)
+            materials = getattr(args, "materials", None)
+            if key == "likes" and materials is not None:
+                for item in body.get("aweme_list") or []:
+                    uid = str(item["aweme_id"])
+                    if uid in known:
+                        continue
+                    try:
+                        materials[uid] = details(item, bool(item.get("images")))
+                    except (AttributeError, TypeError, ValueError, OverflowError):
+                        # Broken optional fields must never break the link backup.
+                        continue
             if cache is not None:
                 snapshot(cache, key, feed, body)
         except (Error, ValueError, TypeError, OSError, OverflowError):

@@ -24,7 +24,7 @@
 <header>
 <button class="brand" id="home" title="返回首页"><span><svg><use href="#heart"/></svg></span>拾映</button>
 <div class="secure"><svg><use href="#lock"/></svg>本地搜索</div>
-<button class="update" id="update"><svg><use href="#refresh"/></svg>更新记录</button>
+<button class="update" id="update"><svg><use href="#refresh"/></svg><span id="syncLabel">一键同步</span></button>
 </header>
 <main>
 <section id="hero">
@@ -43,32 +43,34 @@
 <circle cx="174" cy="65" r="4.5" fill="#55c6bc"/><circle cx="27" cy="45" r="3" fill="#ff637e"/>
 </svg></div>
 <h1>找回你喜欢的作品</h1>
-<p>按作品发布时间，搜索本地保存的抖音喜欢记录</p>
+<p>按发布时间、文案或作者，搜索本地保存的喜欢记录</p>
 </section>
 <section class="controls">
 <form id="form">
 <div class="bar">
 <svg class="magnify"><use href="#search"/></svg>
-<input type="search" id="q" autocomplete="off" spellcheck="false" maxlength="88" aria-label="时间范围" placeholder="试试 2024年3月到2024年5月" autofocus>
+<input type="search" id="q" autocomplete="off" spellcheck="false" maxlength="88" aria-label="时间范围、文案或作者" placeholder="试试 2024年3月 旅行，或输入作者昵称" autofocus>
 <button type="button" id="dates" title="选择日期" aria-label="选择日期"><svg><use href="#calendar"/></svg></button>
 <button class="primary" id="submit">搜索</button>
 </div>
 </form>
-<div id="quick"><button>近7天</button><button>近30天</button><button>去年</button><button>全部作品</button></div>
+<div id="quick"><button id="cached">已有资料</button><button>近7天</button><button>近30天</button><button>去年</button><button>全部作品</button></div>
 <p class="error" id="error" role="alert"></p>
 </section>
-<section class="status" id="status" hidden><span id="msg" role="status"></span><button id="stop">停止查找</button><button id="dismiss" aria-label="关闭提示">×</button></section>
+<section class="status" id="status" hidden><div class="progressInfo"><span id="msg" role="status"></span><progress aria-label="本地封面覆盖率" id="meter" hidden></progress></div><button id="stop">停止查找</button><button id="dismiss" aria-label="关闭提示">×</button></section>
 <section id="results" hidden>
 <div class="summary"><div><h2 id="range"></h2><span id="found"></span></div>
 <div class="filters"><select id="kind" aria-label="作品类型"><option value="all">全部类型</option><option value="video">视频</option><option value="note">图文</option></select>
+<select id="coverage" aria-label="资料状态"><option value="all">全部记录</option><option value="ready">已有资料</option><option value="pending">待补封面</option></select>
 <select id="sort" aria-label="排序"><option value="recent">最新发布</option><option value="old">最早发布</option><option value="like">喜欢列表顺序</option></select></div></div>
-<div class="instructions">点击链接，在抖音「喜欢」列表中定位。较早的作品可能需要几分钟。点选空白处可浏览上下条。</div>
+<div class="tools"><div><p id="coverageText"></p><p class="instructions">点击封面打开作品，点击链接定位到喜欢。较早的作品可能需要几分钟。</p></div>
+<button id="fill"><svg><use href="#refresh"/></svg><span id="fillText">补充资料</span></button></div>
 <div id="browse" hidden><button id="backOne">← 上一条</button><span id="position"></span><button id="forwardOne">下一条 →</button><button id="openActive">打开选中作品 ↗</button></div>
 <div id="list"></div>
 <div class="pages"><button id="prev">上一页</button><span id="pages"></span><button id="next">下一页</button></div>
 </section>
 </main>
-<footer><span class="dot"></span><span id="count">正在读取本地记录</span><span class="sep">·</span> 北京时间 UTC+8 <span class="sep">·</span> v0.4.0</footer>
+<footer><span class="dot"></span><span id="count">正在读取本地记录</span><span class="sep">·</span> 北京时间 UTC+8 <span class="sep">·</span> v0.5.0</footer>
 <div class="toast" role="status" id="toast" hidden></div>
 <dialog id="calendarDialog">
 <form id="choose">
@@ -80,8 +82,12 @@
 </dialog>
 <template id="entry">
 <article>
-<div class="type"><svg><use/></svg><small></small></div>
-<div class="info"><div><strong></strong><span class="time"></span></div>
+<button class="type" title="直接打开作品" aria-label="点击封面打开作品">
+<svg><use/></svg><small></small><img alt="" hidden><span class="duration" hidden></span>
+</button>
+<div class="info">
+<button class="caption" aria-expanded="false" title="展开或收起完整文案" dir="auto"></button>
+<div class="meta"><span class="author" dir="auto"></span><span class="mediaKind"></span><strong></strong><span class="time"></span></div>
 <div class="urlrow"><button class="url" title="定位到抖音喜欢列表"></button><button class="copy" title="复制链接" aria-label="复制链接"><svg><use href="#copy"/></svg></button></div>
 </div>
 <div class="links">

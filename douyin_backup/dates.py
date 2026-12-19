@@ -85,3 +85,35 @@ def search(works, query):
         )
     rows.sort(key=lambda r: (r["date"], r["order"]), reverse=True)
     return {"rows": rows, "start": str(start or ""), "end": str(end or "")}
+
+
+def lookup(works, query, metadata):
+    """Prefer the longest valid date prefix, then match all remaining terms."""
+    parts = unicodedata.normalize("NFKC", query).strip().split()
+    date_query = "全部"
+    if parts:
+        for n in range(len(parts), 0, -1):
+            candidate = " ".join(parts[:n])
+            try:
+                interval(candidate)
+            except ValueError:
+                continue
+            date_query = candidate
+            parts = parts[n:]
+            break
+        else:
+            if re.match(r"^\d{4}(?:[-年./]|$)", parts[0]):
+                raise ValueError("无效日期，请检查起止日期。日期与关键词之间请加空格。")
+    terms = [part.casefold() for part in parts]
+    result = search(works, date_query)
+    relevant = []
+    for row in result["rows"]:
+        row.update(metadata.get(row["id"], {}))
+        content = " ".join(
+            (row.get("caption", ""), "@" + row.get("author", ""), row["id"])
+        )
+        normalized = unicodedata.normalize("NFKC", content).casefold()
+        if all(term in normalized for term in terms):
+            relevant.append(row)
+    result.update(rows=relevant, keywords=" ".join(parts))
+    return result
